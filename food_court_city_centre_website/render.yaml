@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: food-court-city-centre
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_KEY
+        generateValue: true
+      - key: DB_PATH
+        value: /opt/render/project/src/data/orders.sqlite
+    disk:
+      name: food-court-orders
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
