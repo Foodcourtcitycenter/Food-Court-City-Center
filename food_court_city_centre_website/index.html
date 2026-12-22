@@ -44,7 +44,7 @@ footer{background:var(--navy);color:#fff;padding:36px 0}.footer-inner{display:fl
   <section class="menu-section" id="categories"><span id="menu"></span><div class="section-head"><div><h2>Explore Our Food Menu</h2><p>Freshly prepared favourites from Food Court City Centre.</p></div></div><div class="menu-intro"><div><strong>Every menu item, listed separately.</strong><p>Browse by category, search dishes, check the prices and add individual items to your cart.</p></div><a class="primary" href="https://wa.me/9779768510414" target="_blank" rel="noopener">Order on WhatsApp →</a></div>
 <div class="menu-tools"><input id="menuSearch" type="search" placeholder="Search dishes or categories..." aria-label="Search menu items"></div>
 <div id="menuCategories" class="menu-categories" aria-label="Menu categories"></div>
-<div id="itemMenu" class="item-menu"></div><div class="partner-box"><h3>Also order through our delivery partners</h3><p>Find Food Court City Centre on your preferred food delivery app.</p><div class="partner-links"><a class="partner-link pathao" href="https://www.pathao.com/np/food/" target="_blank" rel="noopener">Order with Pathao Food ↗</a><a class="partner-link foodmandu" href="https://foodmandu.com/" target="_blank" rel="noopener">Order with Foodmandu ↗</a></div></div></section>
+<div id="itemMenu" class="item-menu"></div><div class="partner-box"><h3>Also order through our delivery partners</h3><p>Find Food Court City Centre on your preferred food delivery app.</p><div class="partner-links"><a id="pathaoPartnerLink" class="partner-link pathao" href="https://www.pathao.com/np/food/" target="_blank" rel="noopener">Open Pathao Food app ↗</a><a id="foodmanduPartnerLink" class="partner-link foodmandu" href="https://foodmandu.com/" target="_blank" rel="noopener">Open Foodmandu app ↗</a></div></div></section>
 </main>
 
 <div class="menu-modal" id="menuModal" onclick="if(event.target===this)closeMenuImage()"><button onclick="closeMenuImage()" aria-label="Close menu image">×</button><img src="" alt="Food menu page"></div>
@@ -58,6 +58,18 @@ footer{background:var(--navy);color:#fff;padding:36px 0}.footer-inner{display:fl
 
 <script src="menu-data.js"></script>
 <script>
+// Send mobile visitors to the correct official app listing. If already installed, the store page offers an Open button.
+(function setupDeliveryAppLinks(){
+ const ua=navigator.userAgent||'';
+ const ios=/iPhone|iPad|iPod/i.test(ua);
+ const android=/Android/i.test(ua);
+ const links={
+  pathao:ios?'https://apps.apple.com/np/app/pathao/id1201700952':android?'https://play.google.com/store/apps/details?id=com.pathao.user':'https://www.pathao.com/np/food/',
+  foodmandu:ios?'https://apps.apple.com/np/app/foodmandu/id983591001':android?'https://play.google.com/store/apps/details?id=com.app.foodmandu':'https://foodmandu.com/'
+ };
+ const p=document.getElementById('pathaoPartnerLink'),f=document.getElementById('foodmanduPartnerLink');
+ if(p)p.href=links.pathao;if(f)f.href=links.foodmandu;
+})();
 const menuItems=window.FCC_MENU_ITEMS||[];
 let activeCategory='All';
 const categories=[...new Set(menuItems.map(i=>i[0]))];
