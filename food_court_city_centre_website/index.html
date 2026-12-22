@@ -113,10 +113,13 @@ function showCheckout(){
  <form class="checkout-form" id="checkoutForm">
  <label>Full name *<input name="name" required autocomplete="name" placeholder="Your name"></label>
  <label>Phone number *<input name="phone" required type="tel" autocomplete="tel" placeholder="98XXXXXXXX"></label>
- <label>Order type *<select name="type" required><option value="Delivery via Pathao/inDrive (I will pay)">Delivery via Pathao/inDrive (I will pay)</option><option value="Takeaway / Pickup">Takeaway / Pickup</option></select></label>
- <label>Delivery address *<textarea name="address" required placeholder="Area, street and landmark"></textarea></label>
+ <label>Order type *<select name="type" id="orderType" required><option value="Delivery via Pathao/inDrive (I will pay)">Delivery via Pathao/inDrive (I will pay)</option><option value="Takeaway / Pickup">Takeaway / Pickup</option></select></label>
+ <label id="deliveryAddressField">Delivery location / address *<textarea name="address" id="deliveryAddress" required placeholder="Enter your delivery area, street and landmark"></textarea></label>
  <label>Additional notes (optional)<textarea name="notes" placeholder="Any special instructions"></textarea></label>
  <div class="form-actions"><button type="button" class="secondary-btn" onclick="backToCart()">Back</button><button class="primary" type="submit">Send order on WhatsApp</button></div></form>`;
+ const orderType=document.getElementById('orderType'),addressField=document.getElementById('deliveryAddressField'),addressInput=document.getElementById('deliveryAddress');
+ function toggleDeliveryAddress(){const isDelivery=orderType.value.startsWith('Delivery');addressField.hidden=!isDelivery;addressInput.required=isDelivery;if(!isDelivery)addressInput.value=''}
+ orderType.addEventListener('change',toggleDeliveryAddress);toggleDeliveryAddress();
  document.getElementById('checkoutForm').addEventListener('submit',placeOrder);
 }
 function backToCart(){document.getElementById('cartContents').style.display='block';renderCart()}
