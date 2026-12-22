@@ -122,8 +122,9 @@ function showCheckout(){
 function backToCart(){document.getElementById('cartContents').style.display='block';renderCart()}
 function placeOrder(e){
  e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());
- const lines=cart.map(i=>`• ${i.name} × ${i.qty}`).join('\n');
- const message=`Hello Food Court City Centre! I would like to place an order.\n\nSelected menu categories:\n${lines}\n\nAdditional notes: ${data.notes||"None"}\nName: ${data.name}\nPhone: ${data.phone}\nOrder type: ${data.type}\nAddress: ${data.address}\nPlease confirm availability and total price.`;
+ const total=cart.reduce((s,i)=>s+i.qty*i.price,0);
+ const lines=cart.map(i=>`• ${i.name} × ${i.qty} — ${money(i.price*i.qty)}`).join('\n');
+ const message=`Hello Food Court City Centre! I would like to place an order.\n\nSelected menu categories:\n${lines}\n\nTotal amount: ${money(total)}\n\nAdditional notes: ${data.notes||"None"}\nName: ${data.name}\nPhone: ${data.phone}\nOrder type: ${data.type}\nAddress: ${data.address}\nPlease confirm availability and total price.`;
  window.open('https://wa.me/9779768510414?text='+encodeURIComponent(message),'_blank','noopener');
 }
 
