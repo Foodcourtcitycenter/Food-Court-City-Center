@@ -88,11 +88,11 @@ function selectMenuCategory(c){activeCategory=c;renderMenu()}
 document.getElementById('menuSearch').addEventListener('input',renderMenu);
 function openMenuImage(src,alt){const modal=document.getElementById('menuModal');modal.querySelector('img').src=src;modal.querySelector('img').alt=alt;modal.classList.add('open')}
 function closeMenuImage(){document.getElementById('menuModal').classList.remove('open')}
-let cart=JSON.parse(localStorage.getItem('fcc_cart')||'[]');
+let cart=JSON.parse(localStorage.getItem('fcc_cart')||'[]').map(i=>{const menu=menuItems.find(m=>m[1]===i.name);return {...i,price:Number(i.price)||Number(menu?.[2])||0,qty:Number(i.qty)||1};});
 renderMenu();
 function saveCart(){localStorage.setItem('fcc_cart',JSON.stringify(cart));renderCart();renderMenu()}
 function addButton(btn){addToCart(btn.dataset.name,Number(btn.dataset.price),btn.dataset.image)}
-function addToCart(name,price,openDrawer=true){const found=cart.find(i=>i.name===name);if(found)found.qty++;else cart.push({name,price,qty:1});saveCart();if(openDrawer)openCart()}
+function addToCart(name,price,openDrawer=true){const found=cart.find(i=>i.name===name);if(found){found.qty++;found.price=Number(price)||Number(found.price)||0}else cart.push({name,price:Number(price)||0,qty:1});saveCart();if(openDrawer)openCart()}
 function changeQty(name,delta,openDrawer=true){const item=cart.find(i=>i.name===name);if(!item)return;item.qty+=delta;if(item.qty<=0)cart=cart.filter(i=>i.name!==name);saveCart();if(openDrawer)openCart()}
 function removeItem(name){cart=cart.filter(i=>i.name!==name);saveCart()}
 function money(n){return 'Rs. '+n.toLocaleString('en-IN')}
