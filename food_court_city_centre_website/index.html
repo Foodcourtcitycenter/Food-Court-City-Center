@@ -88,7 +88,7 @@ function renderMenu(){
   if(cat==='Crunchy Station'){
    const buckets=items.filter(i=>/bucket/i.test(i[1]));
    const regular=items.filter(i=>!/bucket/i.test(i[1]));
-   return '<section class="item-category"><h3>'+esc(cat)+'</h3>'+(regular.length?'<div class="item-grid">'+renderCards(regular)+'</div>':'')+(buckets.length?'<h4 class="bucket-subheading">Crunchy Chicken Bucket</h4><div class="item-grid">'+renderCards(buckets)+'</div>':'')+'</section>';
+   return '<section class="item-category">'+(buckets.length?'<h3 class="bucket-subheading">Crunchy Chicken Bucket</h3><div class="item-grid">'+renderCards(buckets)+'</div>':'')+(regular.length?'<h3>'+esc(cat)+'</h3><div class="item-grid">'+renderCards(regular)+'</div>':'')+'</section>';
   }
   return '<section class="item-category"><h3>'+esc(cat)+'</h3><div class="item-grid">'+renderCards(items)+'</div></section>';
  }).join(''):'<p>No matching menu items found.</p>';
