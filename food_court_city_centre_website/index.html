@@ -82,7 +82,16 @@ function renderMenu(){
  const cats=document.getElementById('menuCategories');cats.innerHTML='';
  ['All',...categories].forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.className=activeCategory===c?'active':'';b.addEventListener('click',()=>{activeCategory=c;renderMenu()});cats.appendChild(b)});
  const groups=categories.filter(cat=>shown.some(i=>i[0]===cat)),root=document.getElementById('itemMenu');
- root.innerHTML=groups.length?groups.map(cat=>'<section class="item-category"><h3>'+esc(cat)+'</h3><div class="item-grid">'+shown.filter(i=>i[0]===cat).map(i=>{const item=cart.find(x=>x.name===i[1]);const qty=item?item.qty:0;return '<article class="item-card"><div class="item-card-body"><h4>'+esc(i[1])+'</h4>'+(i[3]?'<p>'+esc(i[3])+'</p>':'')+'<div class="item-card-bottom"><span class="price">Rs. '+Number(i[2]).toLocaleString('en-IN')+'</span>'+(qty?'<div class="menu-qty"><button type="button" class="qty-minus" data-name="'+esc(i[1])+'">−</button><strong>'+qty+'</strong><button type="button" class="qty-plus" data-name="'+esc(i[1])+'" data-price="'+Number(i[2])+'">+</button></div>':'<button type="button" class="add-btn" data-name="'+esc(i[1])+'" data-price="'+Number(i[2])+'">Add to Cart +</button>')+'</div></div></article>'}).join('')+'</div></section>').join(''):'<p>No matching menu items found.</p>';
+ const renderCards=items=>items.map(i=>{const item=cart.find(x=>x.name===i[1]);const qty=item?item.qty:0;return '<article class="item-card"><div class="item-card-body"><h4>'+esc(i[1])+'</h4>'+(i[3]?'<p>'+esc(i[3])+'</p>':'')+'<div class="item-card-bottom"><span class="price">Rs. '+Number(i[2]).toLocaleString('en-IN')+'</span>'+(qty?'<div class="menu-qty"><button type="button" class="qty-minus" data-name="'+esc(i[1])+'">−</button><strong>'+qty+'</strong><button type="button" class="qty-plus" data-name="'+esc(i[1])+'" data-price="'+Number(i[2])+'">+</button></div>':'<button type="button" class="add-btn" data-name="'+esc(i[1])+'" data-price="'+Number(i[2])+'">Add to Cart +</button>')+'</div></div></article>'}).join('');
+ root.innerHTML=groups.length?groups.map(cat=>{
+  const items=shown.filter(i=>i[0]===cat);
+  if(cat==='Crunchy Station'){
+   const buckets=items.filter(i=>/bucket/i.test(i[1]));
+   const regular=items.filter(i=>!/bucket/i.test(i[1]));
+   return '<section class="item-category"><h3>'+esc(cat)+'</h3>'+(regular.length?'<div class="item-grid">'+renderCards(regular)+'</div>':'')+(buckets.length?'<h4 class="bucket-subheading">Crunchy Chicken Bucket</h4><div class="item-grid">'+renderCards(buckets)+'</div>':'')+'</section>';
+  }
+  return '<section class="item-category"><h3>'+esc(cat)+'</h3><div class="item-grid">'+renderCards(items)+'</div></section>';
+ }).join(''):'<p>No matching menu items found.</p>';
  root.querySelectorAll('.add-btn,.qty-plus').forEach(b=>b.addEventListener('click',()=>addToCart(b.dataset.name,Number(b.dataset.price),false)));
  root.querySelectorAll('.qty-minus').forEach(b=>b.addEventListener('click',()=>changeQty(b.dataset.name,-1,false)));
 }
