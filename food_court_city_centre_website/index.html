@@ -42,10 +42,10 @@ header{height:92px;background:#fff;display:flex;align-items:center;justify-conte
   </section>
   <div class="quick"><a class="primary" href="#menu">See all items <span>→</span></a></div>
   <section id="new-offers" class="menu-section" style="padding-top:12px"><div class="section-head"><div><h2>New Year Offer</h2><p>Celebrate the New Year with these special offers.</p></div></div><div class="offer-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:16px">
-  <article class="offer-card" style="background:#fff8e8;border:1px solid #f0dfb5;border-radius:12px;padding:16px"><h3 style="margin:0 0 8px">Burger Trio Offer</h3><p style="margin:0 0 8px">Spicy, BBQ &amp; Classic Burgers</p><strong>Rs. 899/-</strong><button class="add-btn" type="button" data-name="Burger Trio Offer" data-price="899" onclick="addToCart(this.dataset.name,Number(this.dataset.price))">Add to Cart +</button></article>
-  <article class="offer-card" style="background:#fff8e8;border:1px solid #f0dfb5;border-radius:12px;padding:16px"><h3 style="margin:0 0 8px">Mustange Fries</h3><p style="margin:0 0 8px">Seasoned potato fries with dips</p><strong>Rs. 350/-</strong><button class="add-btn" type="button" data-name="Mustange Fries" data-price="350" onclick="addToCart(this.dataset.name,Number(this.dataset.price))">Add to Cart +</button></article>
-  <article class="offer-card" style="background:#fff8e8;border:1px solid #f0dfb5;border-radius:12px;padding:16px"><h3 style="margin:0 0 8px">Tuesday Offer – Chicken Lolly</h3><p style="margin:0 0 8px"><s>Rs. 1249/-</s></p><strong>Rs. 999/-</strong><button class="add-btn" type="button" data-name="Tuesday Offer – Chicken Lolly" data-price="999" onclick="addToCart(this.dataset.name,Number(this.dataset.price))">Add to Cart +</button></article>
-  <article class="offer-card" style="background:#fff8e8;border:1px solid #f0dfb5;border-radius:12px;padding:16px"><h3 style="margin:0 0 8px">Friday Offer – Fried Chicken</h3><p style="margin:0 0 8px"><s>Rs. 1649/-</s></p><strong>Rs. 1049/-</strong><button class="add-btn" type="button" data-name="Friday Offer – Fried Chicken" data-price="1049" onclick="addToCart(this.dataset.name,Number(this.dataset.price))">Add to Cart +</button></article>
+  <article class="offer-card" style="background:#fff8e8;border:1px solid #f0dfb5;border-radius:12px;padding:16px"><h3 style="margin:0 0 8px">Burger Trio Offer</h3><p style="margin:0 0 8px">Spicy, BBQ &amp; Classic Burgers</p><strong>Rs. 899/-</strong><div class="offer-cart-control" data-name="Burger Trio Offer" data-price="899"></div></article>
+  <article class="offer-card" style="background:#fff8e8;border:1px solid #f0dfb5;border-radius:12px;padding:16px"><h3 style="margin:0 0 8px">Mustange Fries</h3><p style="margin:0 0 8px">Seasoned potato fries with dips</p><strong>Rs. 350/-</strong><div class="offer-cart-control" data-name="Mustange Fries" data-price="350"></div></article>
+  <article class="offer-card" style="background:#fff8e8;border:1px solid #f0dfb5;border-radius:12px;padding:16px"><h3 style="margin:0 0 8px">Tuesday Offer – Chicken Lolly</h3><p style="margin:0 0 8px"><s>Rs. 1249/-</s></p><strong>Rs. 999/-</strong><div class="offer-cart-control" data-name="Tuesday Offer – Chicken Lolly" data-price="999"></div></article>
+  <article class="offer-card" style="background:#fff8e8;border:1px solid #f0dfb5;border-radius:12px;padding:16px"><h3 style="margin:0 0 8px">Friday Offer – Fried Chicken</h3><p style="margin:0 0 8px"><s>Rs. 1649/-</s></p><strong>Rs. 1049/-</strong><div class="offer-cart-control" data-name="Friday Offer – Fried Chicken" data-price="1049"></div></article>
 </div></section>
 <section class="menu-section" id="categories"><span id="menu"></span><div class="section-head"><div><h2>Explore Our Food Menu</h2><p>Freshly prepared favourites from Food Court City Centre.</p></div></div><div class="menu-intro"><div><strong>Every menu item, listed separately.</strong><p>Browse by category, search dishes, check the prices and add individual items to your cart.</p></div><a class="primary" href="https://wa.me/9779768510414" target="_blank" rel="noopener">Order on WhatsApp →</a></div>
 <div class="menu-tools"><input id="menuSearch" type="search" placeholder="Search dishes or categories..." aria-label="Search menu items"></div>
@@ -100,6 +100,16 @@ function renderMenu(){
  }).join(''):'<p>No matching menu items found.</p>';
  root.querySelectorAll('.add-btn,.qty-plus').forEach(b=>b.addEventListener('click',()=>addToCart(b.dataset.name,Number(b.dataset.price),false)));
  root.querySelectorAll('.qty-minus').forEach(b=>b.addEventListener('click',()=>changeQty(b.dataset.name,-1,false)));
+  updateOfferControls();
+}
+function updateOfferControls(){
+ document.querySelectorAll('.offer-cart-control').forEach(box=>{
+  const name=box.dataset.name,price=Number(box.dataset.price),item=cart.find(x=>x.name===name),qty=item?item.qty:0;
+  box.innerHTML=qty?'<div class="menu-qty"><button type="button" class="offer-minus" aria-label="Decrease quantity">−</button><strong>'+qty+'</strong><button type="button" class="offer-plus" aria-label="Increase quantity">+</button></div>':'<button type="button" class="add-btn offer-add">Add to Cart +</button>';
+  box.querySelector('.offer-add')?.addEventListener('click',()=>addToCart(name,price,false));
+  box.querySelector('.offer-minus')?.addEventListener('click',()=>changeQty(name,-1,false));
+  box.querySelector('.offer-plus')?.addEventListener('click',()=>changeQty(name,1,false));
+ });
 }
 function selectMenuCategory(c){activeCategory=c;renderMenu()}
 document.getElementById('menuSearch').addEventListener('input',renderMenu);
