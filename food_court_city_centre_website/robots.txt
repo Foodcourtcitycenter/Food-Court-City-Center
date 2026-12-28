@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://food-court-city-center.onrender.com/sitemap.xml
