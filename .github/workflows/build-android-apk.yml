@@ -26,6 +26,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
+      - name: Add Food Court launcher logo
+        run: |
+          mkdir -p android-app/app/src/main/res/drawable
+          curl -L --fail -o android-app/app/src/main/res/drawable/ic_launcher.webp https://raw.githubusercontent.com/Foodcourtcitycenter/Food-Court-City-Center/main/food_court_city_centre_website/assets/logo.webp
       - name: Build debug APK
         working-directory: android-app
         run: gradle assembleDebug
