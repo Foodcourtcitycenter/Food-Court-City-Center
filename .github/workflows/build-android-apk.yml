@@ -1,4 +1,5 @@
 name: Build Android APK
+run-name: Build Food Court City Centre Android APK
 
 on:
   workflow_dispatch:
@@ -6,6 +7,9 @@ on:
     paths:
       - 'android-app/**'
       - '.github/workflows/build-android-apk.yml'
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -25,9 +29,13 @@ jobs:
       - name: Build debug APK
         working-directory: android-app
         run: gradle assembleDebug
+      - name: Prepare downloadable APK
+        run: |
+          mkdir -p release
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk release/Food-Court-City-Centre.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: food-court-city-centre-android
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          name: Food-Court-City-Centre-Android-APK
+          path: release/Food-Court-City-Centre.apk
           retention-days: 14
