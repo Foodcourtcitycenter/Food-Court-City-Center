@@ -2,57 +2,40 @@ package com.foodcourtcitycentre.app;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.os.Handler;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
-import android.webkit.*;
 import android.content.Intent;
 import android.net.Uri;
+import android.view.Gravity;
 import android.widget.*;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.*;
 
 public class MainActivity extends Activity {
- private static final String SITE="https://food-court-city-center.onrender.com";
- private WebView web;
- private TextView bt,bs;
- private Handler handler=new Handler();
- private int slide=0;
- private String[] titles={"NEW YEAR SPECIAL OFFERS","CRUNCHY CHICKEN BUCKETS","YOUR FAVOURITE FOOD, ONE PLACE"};
- private String[] subs={"Delicious deals starting from Rs. 350","Big buckets. Bigger happiness!","Order now from Food Court City Centre"};
- private GradientDrawable shape(int c,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(r);return d;}
- private TextView label(String s,int z,int c,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(z);t.setTextColor(c);if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
+ private JSONArray menu=new JSONArray();
+ private ArrayList<String> categories=new ArrayList<>();
+ private LinkedHashMap<String,Integer> cart=new LinkedHashMap<>();
+ private String screen="home", selectedCategory="";
+ private LinearLayout root, body;
+ private int red=0xffad2a26, ink=0xff192131;
+ private GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(radius);return d;}
+ private TextView txt(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
  private LinearLayout col(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
- @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(Color.rgb(20,27,42));getWindow().setNavigationBarColor(Color.rgb(20,27,42));home();rotate();}
- private void home(){
-  LinearLayout root=col();root.setBackgroundColor(0xfff5f6f8);
-  LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);head.setPadding(18,15,18,15);head.setBackgroundColor(0xff141b2a);
-  TextView logo=label("FOOD COURT\nCITY CENTRE",19,Color.WHITE,true);head.addView(logo,new LinearLayout.LayoutParams(0,-2,1));
-  TextView search=label("⌕  Search food",14,Color.WHITE,false);search.setPadding(14,10,14,10);search.setBackground(shape(0xff30394b,40));head.addView(search);search.setOnClickListener(v->page(SITE+"#menu"));root.addView(head);
-  ScrollView sc=new ScrollView(this);LinearLayout body=col();body.setPadding(16,16,16,20);
-  LinearLayout banner=col();banner.setPadding(20,23,20,20);banner.setBackground(shape(0xffad2a26,22));
-  bt=label(titles[0],21,Color.WHITE,true);bs=label(subs[0],14,Color.WHITE,false);bs.setPadding(0,8,0,14);banner.addView(bt);banner.addView(bs);
-  TextView go=label("ORDER NOW   →",13,0xff252525,true);go.setGravity(Gravity.CENTER);go.setPadding(14,11,14,11);go.setBackground(shape(Color.WHITE,30));banner.addView(go);go.setOnClickListener(v->page(SITE+"#menu"));body.addView(banner);
-  section(body,"Explore Categories","View all",SITE+"#menu");
-  String[][] cats={{"🍳","Breakfast"},{"🍗","Crunchy Station"},{"🍕","Pizza"},{"🍔","Burgers"},{"☕","Coffee"},{"🍜","Korean Food"}};
-  LinearLayout items=new LinearLayout(this);
-  for(String[] c:cats){LinearLayout tile=col();tile.setGravity(Gravity.CENTER);tile.setPadding(8,12,8,12);tile.setBackground(shape(Color.WHITE,16));TextView e=label(c[0],25,Color.BLACK,false);e.setGravity(Gravity.CENTER);TextView n=label(c[1],11,0xff202838,true);n.setGravity(Gravity.CENTER);tile.addView(e);tile.addView(n);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(112,88);p.setMargins(0,0,9,0);items.addView(tile,p);tile.setOnClickListener(v->page(SITE+"#menu"));}
-  HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);hs.addView(items);body.addView(hs);
-  section(body,"Hot Offers  🔥","All offers",SITE+"#new-offers");
-  offer(body,"TUESDAY OFFER","Chicken Lolly 20 pcs Bucket","Rs. 999");
-  offer(body,"FRIDAY OFFER","8pcs Fried Chicken Bucket","Rs. 1,049");
-  offer(body,"NEW YEAR SPECIAL","Burger Trio Offer","Rs. 899");
-  section(body,"Order from Food Court","Full menu",SITE+"#menu");
-  TextView menu=label("🍽   Browse the full menu, add to cart and checkout",14,0xff202838,true);menu.setPadding(17,19,17,19);menu.setBackground(shape(Color.WHITE,16));body.addView(menu);menu.setOnClickListener(v->page(SITE+"#menu"));
-  TextView contact=label("📍 City Centre Mall, Kamalpokhari, Kathmandu\n☎ 014011579   |   WhatsApp: +977 976-8510414\nOpen daily 10:00 AM – 9:30 PM",12,0xff626a77,false);contact.setPadding(4,22,4,12);body.addView(contact);
-  sc.addView(body);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
-  LinearLayout nav=new LinearLayout(this);nav.setBackgroundColor(Color.WHITE);String[] names={"⌂\nHome","▦\nMenu","🛒\nCart","☰\nOrders"};String[] urls={"",SITE+"#menu",SITE+"#cart",SITE+"#menu"};
-  for(int i=0;i<4;i++){final int k=i;TextView n=label(names[i],12,i==0?0xffad2a26:0xff626a77,true);n.setGravity(Gravity.CENTER);n.setPadding(5,10,5,9);nav.addView(n,new LinearLayout.LayoutParams(0,-2,1));n.setOnClickListener(v->{if(k==0)home();else page(urls[k]);});}
-  root.addView(nav);setContentView(root);web=null;
- }
- private void section(LinearLayout p,String s,String a,String url){LinearLayout l=new LinearLayout(this);l.setGravity(Gravity.CENTER_VERTICAL);l.setPadding(2,20,2,10);l.addView(label(s,18,0xff192131,true),new LinearLayout.LayoutParams(0,-2,1));TextView t=label(a+"  ›",12,0xffad2a26,true);l.addView(t);t.setOnClickListener(v->page(url));p.addView(l);}
- private void offer(LinearLayout p,String tag,String item,String price){LinearLayout c=new LinearLayout(this);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(15,14,15,14);c.setBackground(shape(Color.WHITE,16));LinearLayout info=col();info.addView(label(tag,10,0xffad2a26,true));TextView it=label(item,15,0xff202838,true);it.setPadding(0,5,0,0);info.addView(it);c.addView(info,new LinearLayout.LayoutParams(0,-2,1));c.addView(label(price,16,0xffad2a26,true));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,9);p.addView(c,lp);c.setOnClickListener(v->page(SITE+"#new-offers"));}
- private void rotate(){handler.postDelayed(new Runnable(){public void run(){slide=(slide+1)%titles.length;if(bt!=null){bt.setText(titles[slide]);bs.setText(subs[slide]);}handler.postDelayed(this,3500);}},3500);}
- private void page(String url){web=new WebView(this);web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);web.setWebChromeClient(new WebChromeClient());web.setWebViewClient(new WebViewClient(){@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){Uri u=r.getUrl();if(u.getHost()!=null&&u.getHost().equals("food-court-city-center.onrender.com"))return false;try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}});setContentView(web);web.loadUrl(url);}
- @Override public void onBackPressed(){if(web!=null&&web.canGoBack())web.goBack();else home();}
+ private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
+ private void pad(android.view.View v,int a,int b,int c,int d){v.setPadding(a,b,c,d);}
+ @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(ink);getWindow().setNavigationBarColor(ink);loadMenu();showHome();}
+ private void loadMenu(){try{java.io.InputStream in=getAssets().open("menu.json");byte[] data=new byte[in.available()];in.read(data);in.close();menu=new JSONArray(new String(data,"UTF-8"));for(int i=0;i<menu.length();i++){String c=menu.getJSONArray(i).getString(0);if(!categories.contains(c))categories.add(c);}}catch(Exception e){Toast.makeText(this,"Menu loading error",Toast.LENGTH_LONG).show();}}
+ private void shell(String title){root=col();root.setBackgroundColor(0xfff5f6f8);LinearLayout head=row();pad(head,18,15,18,15);head.setBackgroundColor(ink);TextView brand=txt("FOOD COURT  CITY CENTRE",18,Color.WHITE,true);head.addView(brand,new LinearLayout.LayoutParams(0,-2,1));TextView count=txt("🛒 "+cartCount(),14,Color.WHITE,true);head.addView(count);root.addView(head);ScrollView scroll=new ScrollView(this);body=col();pad(body,15,15,15,22);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));LinearLayout nav=row();nav.setBackgroundColor(Color.WHITE);String[] labels={"⌂  Home","▦  Categories","🛒  Cart"};for(int i=0;i<labels.length;i++){final int k=i;TextView n=txt(labels[i],12,k==0&&screen.equals("home")||k==1&&screen.equals("categories")||k==2&&screen.equals("cart")?red:ink,true);n.setGravity(Gravity.CENTER);pad(n,4,14,4,14);nav.addView(n,new LinearLayout.LayoutParams(0,-2,1));n.setOnClickListener(v->{if(k==0)showHome();else if(k==1)showCategories();else showCart();});}root.addView(nav);setContentView(root);}
+ private int cartCount(){int n=0;for(int q:cart.values())n+=q;return n;}
+ private void heading(String s){TextView t=txt(s,19,ink,true);pad(t,2,18,2,10);body.addView(t);}
+ private void showHome(){screen="home";shell("Home");LinearLayout hero=col();pad(hero,20,22,20,20);hero.setBackground(bg(red,20));hero.addView(txt("WELCOME TO FOOD COURT",12,Color.WHITE,true));TextView h=txt("Your favourite food,\none place!",25,Color.WHITE,true);pad(h,0,8,0,8);hero.addView(h);hero.addView(txt("Explore our menu and order your favourites.",13,Color.WHITE,false));body.addView(hero);heading("Explore Categories");String[] quick={"Breakfast","Crunchy Station","Pizza","Burger & Sandwich","Coffee","Korean"};for(String c:quick){if(categories.contains(c))categoryCard(c);}TextView all=txt("VIEW ALL CATEGORIES  →",14,red,true);pad(all,14,16,8,16);body.addView(all);all.setOnClickListener(v->showCategories());heading("Hot Offers 🔥");offer("TUESDAY OFFER","Chicken Lolly 20 pcs Bucket","Rs. 999");offer("FRIDAY OFFER","8pcs Fried Chicken Bucket","Rs. 1,049");offer("NEW YEAR SPECIAL","Burger Trio Offer","Rs. 899");heading("Contact");body.addView(txt("City Centre Mall, Kamalpokhari, Kathmandu\n014011579  |  WhatsApp +977 976-8510414\nMenu served 10:00 AM – 9:30 PM",13,ink,false));}
+ private void offer(String tag,String item,String price){LinearLayout c=row();c.setBackground(bg(Color.WHITE,14));pad(c,14,14,14,14);LinearLayout info=col();info.addView(txt(tag,10,red,true));info.addView(txt(item,15,ink,true));c.addView(info,new LinearLayout.LayoutParams(0,-2,1));c.addView(txt(price,16,red,true));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,0,0,9);body.addView(c,p);}
+ private void categoryCard(String c){LinearLayout tile=row();tile.setBackground(bg(Color.WHITE,13));pad(tile,15,14,15,14);tile.addView(txt("🍽  "+c,15,ink,true),new LinearLayout.LayoutParams(0,-2,1));tile.addView(txt("›",23,red,true));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,0,0,8);body.addView(tile,p);tile.setOnClickListener(v->showItems(c));}
+ private void showCategories(){screen="categories";shell("Categories");heading("All Food Categories");for(String c:categories)categoryCard(c);}
+ private void showItems(String category){screen="items";selectedCategory=category;shell(category);TextView back=txt("← All Categories",13,red,true);body.addView(back);back.setOnClickListener(v->showCategories());heading(category);for(int i=0;i<menu.length();i++){try{JSONArray a=menu.getJSONArray(i);if(!a.getString(0).equals(category))continue;String name=a.getString(1);int price=a.getInt(2);itemRow(name,price);}catch(Exception ignored){}}}
+ private void itemRow(String name,int price){LinearLayout c=row();c.setBackground(bg(Color.WHITE,13));pad(c,13,12,12,12);LinearLayout info=col();info.addView(txt(name,14,ink,true));info.addView(txt("Rs. "+price,14,red,true));c.addView(info,new LinearLayout.LayoutParams(0,-2,1));TextView add=txt("＋ ADD",12,Color.WHITE,true);add.setGravity(Gravity.CENTER);pad(add,13,10,13,10);add.setBackground(bg(red,22));c.addView(add);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,0,0,8);body.addView(c,p);add.setOnClickListener(v->{cart.put(name+"|"+price,cart.containsKey(name+"|"+price)?cart.get(name+"|"+price)+1:1);add.setText("ADDED ✓");Toast.makeText(this,name+" added to cart",Toast.LENGTH_SHORT).show();});}
+ private void showCart(){screen="cart";shell("Cart");heading("Your Cart");if(cart.isEmpty()){body.addView(txt("Your cart is empty. Browse categories to add food.",14,ink,false));TextView b=txt("BROWSE MENU",14,red,true);pad(b,0,18,0,0);body.addView(b);b.setOnClickListener(v->showCategories());return;}int total=0;for(String key:new ArrayList<>(cart.keySet())){String[] parts=key.split("\\|");String name=parts[0];int price=Integer.parseInt(parts[1]);int q=cart.get(key);total+=price*q;LinearLayout r=row();r.setBackground(bg(Color.WHITE,12));pad(r,12,12,12,12);r.addView(txt(name+"\nRs. "+price+" × "+q,14,ink,true),new LinearLayout.LayoutParams(0,-2,1));TextView minus=txt(" − ",19,red,true);TextView plus=txt(" + ",19,red,true);r.addView(minus);r.addView(plus);body.addView(r);minus.setOnClickListener(v->{int n=cart.get(key)-1;if(n<=0)cart.remove(key);else cart.put(key,n);showCart();});plus.setOnClickListener(v->{cart.put(key,cart.get(key)+1);showCart();});}heading("Total: Rs. "+total);TextView order=txt("ORDER ON WHATSAPP  →",15,Color.WHITE,true);order.setGravity(Gravity.CENTER);pad(order,16,16,16,16);order.setBackground(bg(red,25));body.addView(order);order.setOnClickListener(v->{StringBuilder msg=new StringBuilder("Food Court City Centre Order%0A");int sum=0;for(String key:cart.keySet()){String[] p=key.split("\\|");int q=cart.get(key),price=Integer.parseInt(p[1]);sum+=q*price;msg.append(p[0]).append(" x ").append(q).append(" = Rs. ").append(q*price).append("%0A");}msg.append("Total = Rs. ").append(sum);try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://wa.me/9779768510414?text="+Uri.encode(msg.toString().replace("%0A","\n")))));}catch(Exception e){Toast.makeText(this,"WhatsApp not available",Toast.LENGTH_LONG).show();}});}
+ @Override public void onBackPressed(){if(screen.equals("items"))showCategories();else if(!screen.equals("home"))showHome();else super.onBackPressed();}
 }
