@@ -209,12 +209,19 @@ function showCheckout(){
  document.getElementById('checkoutForm').addEventListener('submit',placeOrder);
 }
 function backToCart(){document.getElementById('cartContents').style.display='block';renderCart()}
-function placeOrder(e){
- e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());
+async function placeOrder(e){
+ e.preventDefault();const form=e.target;const data=Object.fromEntries(new FormData(form).entries());
  const total=cart.reduce((s,i)=>s+i.qty*i.price,0);
- const lines=cart.map(i=>`• ${i.name} × ${i.qty} — ${money(i.price*i.qty)}`).join('\n');
- const message=`Hello Food Court City Centre! I would like to place an order.\n\nSelected menu categories:\n${lines}\n\nTotal amount: ${money(total)}\n\nAdditional notes: ${data.notes||"None"}\nName: ${data.name}\nPhone: ${data.phone}\nOrder type: ${data.type}\nAddress: ${data.address}\nPlease confirm availability and total price.`;
- window.open('https://wa.me/9779768510414?text='+encodeURIComponent(message),'_blank','noopener');
+ const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Placing order...';
+ try{
+  const payload={customer_name:data.name,phone:data.phone,order_type:data.type.startsWith('Delivery')?'Delivery':'Pickup',address:data.address||'Pickup at Food Court City Centre',notes:data.notes||'',items:cart.map(i=>({name:i.name,price:i.price,quantity:i.qty}))};
+  const response=await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||'Order could not be placed.');
+  const lines=cart.map(i=>'• '+i.name+' × '+i.qty+' — '+money(i.price*i.qty)).join('\n');
+  const message='Hello Food Court City Centre! I have placed an online order.\nOrder ID: '+result.order_number+'\n\n'+lines+'\n\nTotal: '+money(total)+'\nName: '+data.name+'\nPhone: '+data.phone+'\nOrder type: '+data.type+'\nAddress: '+(data.address||'Pickup')+'\nPlease confirm.\nTrack order: '+location.origin+'/track.html?order='+result.order_number;
+  cart=[];renderCart();document.getElementById('checkoutArea').innerHTML='<div class="success-order"><div class="tick">✓</div><h2>Order placed successfully!</h2><p>Your order ID: <strong>'+result.order_number+'</strong></p><p>You can follow preparation progress live.</p><a class="primary" href="/track.html?order='+encodeURIComponent(result.order_number)+'">Track my order</a><p style="margin-top:18px"><button class="secondary-btn" onclick="closeCart()">Continue browsing</button></p></div>';
+  window.open('https://wa.me/9779768510414?text='+encodeURIComponent(message),'_blank','noopener');
+ }catch(err){alert(err.message);submit.disabled=false;submit.textContent='Send order on WhatsApp'}
 }
 
 renderCart();
