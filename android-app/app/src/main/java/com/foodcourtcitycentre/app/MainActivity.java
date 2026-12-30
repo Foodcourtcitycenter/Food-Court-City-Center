@@ -27,7 +27,30 @@ public class MainActivity extends Activity {
  private LinearLayout horizontal(){LinearLayout l=new LinearLayout(this);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
  private void padding(View v,int a,int b,int c,int d){v.setPadding(dp(a),dp(b),dp(c),dp(d));}
  private LinearLayout.LayoutParams margin(int bottom){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(bottom);return p;}
- @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xff751b20);getWindow().setNavigationBarColor(0xff751b20);getWindow().getDecorView().setSystemUiVisibility(0);loadMenu();showHome();}
+ @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xff751b20);getWindow().setNavigationBarColor(0xff751b20);getWindow().getDecorView().setSystemUiVisibility(0);loadMenu();showHome();showNewYearOffer();}
+ private void showNewYearOffer(){
+  LinearLayout panel=vertical();
+  GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff71151b,0xffa51f25,0xffe78a31});
+  bg.setCornerRadius(dp(22));panel.setBackground(bg);padding(panel,20,18,20,20);
+  LinearLayout top=horizontal();
+  TextView brand=text("FOOD COURT  •  CITY CENTRE",10,0xffffe4bd,true);
+  top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+  TextView close=text("×",28,white,true);close.setGravity(Gravity.CENTER);top.addView(close,new LinearLayout.LayoutParams(dp(34),dp(34)));
+  panel.addView(top);
+  TextView festive=text("✨  HAPPY NEW YEAR  ✨",11,0xffffdc9a,true);festive.setGravity(Gravity.CENTER);padding(festive,0,12,0,3);panel.addView(festive);
+  TextView heading=text("NEW YEAR\nOFFER",30,white,true);heading.setGravity(Gravity.CENTER);panel.addView(heading);
+  TextView chicken=text("🍗",62,white,true);chicken.setGravity(Gravity.CENTER);padding(chicken,0,3,0,3);panel.addView(chicken);
+  TextView item=text("8 PCS FRIED CHICKEN BUCKET",13,0xffffe6b8,true);item.setGravity(Gravity.CENTER);panel.addView(item);
+  TextView old=text("Rs. 1649",18,0xffffd7ce,true);old.setGravity(Gravity.CENTER);old.setPaintFlags(old.getPaintFlags()|android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);padding(old,0,8,0,0);panel.addView(old);
+  TextView price=text("Rs. 1049",38,0xffffdf57,true);price.setGravity(Gravity.CENTER);panel.addView(price);
+  TextView save=text("SAVE 37%",12,0xff7b1b1f,true);save.setGravity(Gravity.CENTER);padding(save,12,8,12,8);save.setBackground(shape(0xffffdf57,22));LinearLayout saveWrap=horizontal();saveWrap.setGravity(Gravity.CENTER);padding(saveWrap,0,7,0,13);saveWrap.addView(save);panel.addView(saveWrap);
+  TextView cta=text("ORDER NOW  →",13,0xff7b1b1f,true);cta.setGravity(Gravity.CENTER);padding(cta,16,13,16,13);cta.setBackground(shape(white,24));panel.addView(cta);
+  android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(panel).setCancelable(true).create();
+  close.setOnClickListener(v->dialog.dismiss());
+  cta.setOnClickListener(v->{dialog.dismiss();String c=findCategory("Crunchy Station");if(c!=null)showItems(c);else showCategories();});
+  dialog.show();if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels-dp(36),-2);}
+ }
+
  private void loadMenu(){try{java.io.InputStream in=getAssets().open("menu.json");java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while((n=in.read(buf))>0)out.write(buf,0,n);in.close();menu=new JSONArray(out.toString("UTF-8"));for(int i=0;i<menu.length();i++){String c=menu.getJSONArray(i).getString(0);if(!categories.contains(c))categories.add(c);}}catch(Exception e){Toast.makeText(this,"Menu could not be loaded",Toast.LENGTH_LONG).show();}}
  private void shell(){root=vertical();root.setBackgroundColor(cream);LinearLayout top=horizontal();padding(top,18,13,18,13);top.setBackgroundColor(0xff7f2025);
   ImageView logo=new ImageView(this);try{logo.setImageResource(R.drawable.ic_launcher);}catch(Exception ignored){}logo.setScaleType(ImageView.ScaleType.CENTER_CROP);GradientDrawable clip=shape(white,15);logo.setBackground(clip);logo.setClipToOutline(true);top.addView(logo,new LinearLayout.LayoutParams(dp(43),dp(43)));
