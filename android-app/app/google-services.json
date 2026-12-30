@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "411080303877",
+    "project_id": "food-court-city-centre",
+    "storage_bucket": "food-court-city-centre.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:411080303877:android:056d3485b5852a4210036c",
+        "android_client_info": {
+          "package_name": "com.foodcourtcitycentre.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDyfyCu7xSSCkskMzOOXGBZ2yecGflTNZk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
