@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
  private int cartCount(){int n=0;for(int q:cart.values())n+=q;return n;}
  private void heading(String title,String sub){LinearLayout h=vertical();TextView t=text(title,20,ink,true);h.addView(t);if(sub!=null){TextView s=text(sub,12,muted,false);padding(s,0,3,0,0);h.addView(s);}padding(h,1,13,1,10);body.addView(h);}
  private void showHome(){screen="home";shell();
-  LinearLayout hero=vertical();padding(hero,20,20,20,20);hero.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff8f2024,0xffbd3c2e,0xffdf7132}));hero.setCornerRadius(dp(22));
+  LinearLayout hero=vertical();padding(hero,20,20,20,20);GradientDrawable heroBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff8f2024,0xffbd3c2e,0xffdf7132});heroBg.setCornerRadius(dp(22));hero.setBackground(heroBg);
   TextView eyebrow=text("GOOD FOOD. GREAT MOMENTS.",10,0xffffe0c7,true);hero.addView(eyebrow);TextView title=text("Your cravings,\nall in one place.",27,white,true);padding(title,0,9,0,7);hero.addView(title);hero.addView(text("Explore the menu and order your favourites.",12,0xffffeee7,false));
   TextView cta=text("EXPLORE MENU  →",12,white,true);padding(cta,0,18,0,0);hero.addView(cta);hero.setOnClickListener(v->showCategories());body.addView(hero,margin(20));
   LinearLayout info=horizontal();info.setBackground(shape(white,14));padding(info,13,12,13,12);info.addView(text("◷  OPEN DAILY",11,red,true),new LinearLayout.LayoutParams(0,-2,1));info.addView(text("10 AM – 9:30 PM",12,ink,true));body.addView(info,margin(17));
