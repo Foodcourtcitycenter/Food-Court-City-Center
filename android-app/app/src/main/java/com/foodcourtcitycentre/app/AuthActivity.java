@@ -2,7 +2,6 @@ package com.foodcourtcitycentre.app;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
@@ -17,8 +16,8 @@ import java.util.concurrent.TimeUnit;
 
 public class AuthActivity extends Activity {
     private FirebaseAuth auth;
-    private EditText emailField, passwordField, phoneField, codeField;
-    private Button loginButton, signupButton, resetButton, sendCodeButton, verifyCodeButton, checkEmailButton;
+    private EditText phoneField, codeField;
+    private Button sendCodeButton, verifyCodeButton;
     private String verificationId;
     private PhoneAuthProvider.ForceResendingToken resendToken;
     private final int red = 0xff8f2026;
@@ -45,7 +44,7 @@ public class AuthActivity extends Activity {
         super.onCreate(state);
         auth = FirebaseAuth.getInstance();
         FirebaseUser current = auth.getCurrentUser();
-        if (current != null && (current.getPhoneNumber() != null || current.isEmailVerified())) {
+        if (current != null && current.getPhoneNumber() != null) {
             openApp(); return;
         }
         buildScreen();
@@ -62,18 +61,7 @@ public class AuthActivity extends Activity {
         TextView sub = label("CITY CENTRE  •  KATHMANDU", 12, true); sub.setGravity(Gravity.CENTER);
         page.addView(sub);
         TextView title = label("Welcome", 25, true); title.setPadding(0, 28, 0, 4); page.addView(title);
-        page.addView(label("Login with your email or mobile number.", 14, false));
-
-        TextView emailTitle = label("EMAIL LOGIN", 13, true); emailTitle.setPadding(0, 24, 0, 4); page.addView(emailTitle);
-        emailField = field("Email address", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        page.addView(emailField, fullWidth());
-        passwordField = field("Password", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        page.addView(passwordField, fullWidth());
-
-        loginButton = button("Login with Email"); page.addView(loginButton, fullWidth());
-        signupButton = button("Create New Account"); page.addView(signupButton, fullWidth());
-        resetButton = button("Forgot Password?"); page.addView(resetButton, fullWidth());
-        checkEmailButton = button("I've verified my email — Continue"); checkEmailButton.setVisibility(View.GONE); page.addView(checkEmailButton, fullWidth());
+        page.addView(label("Login securely with your mobile number.", 14, false));
 
         TextView phoneTitle = label("MOBILE NUMBER LOGIN", 13, true); phoneTitle.setPadding(0, 25, 0, 4); page.addView(phoneTitle);
         phoneField = field("Mobile number, e.g. +9779768510414", InputType.TYPE_CLASS_PHONE);
@@ -83,13 +71,9 @@ public class AuthActivity extends Activity {
         codeField.setVisibility(View.GONE); page.addView(codeField, fullWidth());
         verifyCodeButton = button("Verify OTP and Login"); verifyCodeButton.setVisibility(View.GONE); page.addView(verifyCodeButton, fullWidth());
 
-        TextView note = label("Email accounts use an email verification/reset link. Mobile login uses an SMS OTP.", 12, false);
+        TextView note = label("We will send a 6-digit verification code by SMS to your mobile number.", 12, false);
         note.setTextColor(0xff77716e); note.setPadding(0, 24, 0, 0); page.addView(note);
 
-        loginButton.setOnClickListener(v -> loginEmail());
-        signupButton.setOnClickListener(v -> createEmailAccount());
-        resetButton.setOnClickListener(v -> resetPassword());
-        checkEmailButton.setOnClickListener(v -> checkEmailVerified());
         sendCodeButton.setOnClickListener(v -> sendPhoneCode());
         verifyCodeButton.setOnClickListener(v -> verifyPhoneCode());
         setContentView(scroll);
@@ -98,55 +82,6 @@ public class AuthActivity extends Activity {
     private LinearLayout.LayoutParams fullWidth() {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
         p.bottomMargin = 6; return p;
-    }
-    private String email() { return emailField.getText().toString().trim(); }
-    private String password() { return passwordField.getText().toString(); }
-
-    private void loginEmail() {
-        if (email().isEmpty() || password().length() < 6) { toast("Enter a valid email and password (at least 6 characters)."); return; }
-        loginButton.setEnabled(false);
-        auth.signInWithEmailAndPassword(email(), password()).addOnCompleteListener(this, task -> {
-            loginButton.setEnabled(true);
-            if (!task.isSuccessful()) { toast(task.getException() == null ? "Login failed." : task.getException().getLocalizedMessage()); return; }
-            FirebaseUser user = auth.getCurrentUser();
-            if (user != null && user.isEmailVerified()) openApp();
-            else {
-                checkEmailButton.setVisibility(View.VISIBLE);
-                if (user != null) user.sendEmailVerification();
-                toast("Please verify your email using the link sent to your inbox, then tap Continue.");
-            }
-        });
-    }
-
-    private void createEmailAccount() {
-        if (email().isEmpty() || password().length() < 6) { toast("Enter a valid email and a password with at least 6 characters."); return; }
-        signupButton.setEnabled(false);
-        auth.createUserWithEmailAndPassword(email(), password()).addOnCompleteListener(this, task -> {
-            signupButton.setEnabled(true);
-            if (!task.isSuccessful()) { toast(task.getException() == null ? "Account creation failed." : task.getException().getLocalizedMessage()); return; }
-            FirebaseUser user = auth.getCurrentUser();
-            if (user != null) user.sendEmailVerification().addOnCompleteListener(send -> {
-                checkEmailButton.setVisibility(View.VISIBLE);
-                toast(send.isSuccessful() ? "Verification link sent. Check your email inbox and spam folder." : "Account created, but email could not be sent. Try again.");
-            });
-        });
-    }
-
-    private void checkEmailVerified() {
-        FirebaseUser user = auth.getCurrentUser();
-        if (user == null) { toast("Please login again."); return; }
-        user.reload().addOnCompleteListener(this, task -> {
-            FirebaseUser refreshed = auth.getCurrentUser();
-            if (refreshed != null && refreshed.isEmailVerified()) openApp();
-            else toast("Email is not verified yet. Open the verification link in your inbox first.");
-        });
-    }
-
-    private void resetPassword() {
-        if (email().isEmpty()) { toast("Enter your email address first."); return; }
-        auth.sendPasswordResetEmail(email()).addOnCompleteListener(this, task ->
-            toast(task.isSuccessful() ? "Password reset link sent to your email." :
-                (task.getException() == null ? "Could not send reset email." : task.getException().getLocalizedMessage())));
     }
 
     private void sendPhoneCode() {
