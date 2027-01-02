@@ -5,7 +5,15 @@ const crypto=require("crypto");
 require("dotenv").config();
 const app=express(),PORT=process.env.PORT||3000,ADMIN_KEY=process.env.ADMIN_KEY;
 const db=new sqlite3.Database(process.env.DB_PATH||path.join(__dirname,"orders.sqlite"));
-app.use(express.json({limit:"100kb"}));app.use(express.static(__dirname));
+app.use(express.json({limit:"100kb"}));
+// Serve an explicit, uncached robots policy so Googlebot is not affected by stale rules.
+app.get("/robots.txt",(_q,s)=>{
+ s.set("Cache-Control","no-store, no-cache, must-revalidate, proxy-revalidate");
+ s.set("Pragma","no-cache");
+ s.set("Expires","0");
+ s.type("text/plain").send("User-agent: Googlebot\nAllow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: https://food-court-city-center.onrender.com/sitemap.xml\n");
+});
+app.use(express.static(__dirname));
 db.serialize(()=>db.run(`CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY AUTOINCREMENT,order_number TEXT UNIQUE NOT NULL,customer_name TEXT NOT NULL,phone TEXT NOT NULL,order_type TEXT NOT NULL,address TEXT NOT NULL,notes TEXT,items_json TEXT NOT NULL,total INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'New',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`));
 app.get("/api/health",(_q,s)=>s.json({ok:true}));
 app.post("/api/orders",(q,s)=>{
